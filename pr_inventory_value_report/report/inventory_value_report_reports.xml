@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_inventory_value" model="report.paperformat">
+        <field name="name">Valor del inventario</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">32</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">28</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_inventory_value" model="ir.actions.report">
+        <field name="name">Valor del inventario</field>
+        <field name="model">pr.inventory.value.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pr_inventory_value_report.report_inventory_value</field>
+        <field name="report_file">pr_inventory_value_report.report_inventory_value</field>
+        <field name="print_report_name">'Valor inventario - %s' % (object.company_id.name or '')</field>
+        <field name="paperformat_id" ref="paperformat_inventory_value"/>
+    </record>
+</odoo>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pr_inventory_value_report.InventoryValueReport">
+        <div class="o_pr_inventory_value_report">
+            <div class="o_pr_inventory_header">
+                <div class="o_pr_inventory_heading">
+                    <h1 class="o_pr_inventory_title">Valor del inventario</h1>
+                    <div class="o_pr_inventory_buttons">
+                        <button type="button" class="btn btn-primary" t-on-click="exportPdf" t-att-disabled="state.loading || state.exporting">
+                            Exportar PDF
+                        </button>
+                        <button type="button" class="btn btn-secondary" t-on-click="exportXlsx" t-att-disabled="state.loading || state.exporting">
+                            Exportar Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="o_pr_inventory_filters">
+                <div class="o_pr_inventory_filter">
+                    <label>Almacén</label>
+                    <select class="form-select" t-on-change="onWarehouseChange">
+                        <option value="" t-att-selected="!state.filters.warehouse_id">Todos</option>
+                        <t t-foreach="state.warehouses" t-as="warehouse" t-key="warehouse.id">
+                            <option t-att-value="warehouse.id" t-att-selected="warehouse.id === state.filters.warehouse_id" t-esc="warehouse.name"/>
+                        </t>
+                    </select>
+                </div>
+                <div class="o_pr_inventory_filter">
+                    <label>Moneda</label>
+                    <select class="form-select" t-on-change="onCurrencyChange">
+                        <t t-foreach="state.currencies" t-as="currency" t-key="currency.id">
+                            <option t-att-value="currency.id" t-att-selected="currency.id === state.filters.currency_id" t-esc="currency.label"/>
+                        </t>
+                    </select>
+                </div>
+                <div class="o_pr_inventory_filter o_pr_inventory_search">
+                    <label>Artículo</label>
+                    <input type="search" class="form-control" placeholder="Nombre, referencia o código de barras" t-on-input="onProductInput"/>
+                </div>
+                <div class="o_pr_inventory_filter" t-if="state.companies.length &gt; 1">
+                    <label>Compañía</label>
+                    <select class="form-select" t-on-change="onCompanyChange">
+                        <t t-foreach="state.companies" t-as="company" t-key="company.id">
+                            <option t-att-value="company.id" t-att-selected="company.id === state.filters.company_id" t-esc="company.name"/>
+                        </t>
+                    </select>
+                </div>
+                <div class="o_pr_inventory_filter o_pr_inventory_check">
+                    <label>
+                        <input type="checkbox" t-att-checked="state.filters.hide_zero_qty" t-on-change="onHideZeroChange"/>
+                        Ocultar sin disponibilidad
+                    </label>
+                </div>
+            </div>
+            <p class="o_pr_inventory_help" t-if="state.qtyHelp" t-esc="state.qtyHelp"/>
+            <p class="o_pr_inventory_help" t-if="state.amountHelp" t-esc="state.amountHelp"/>
+            <p class="o_pr_inventory_help" t-if="state.report and state.report.product_search" t-esc="state.productHelp"/>
+            <div class="alert alert-danger mx-3 mt-2" role="alert" t-if="state.error" t-esc="state.error"/>
+            <div class="o_pr_inventory_kpis" t-if="state.report">
+                <div class="o_pr_inventory_kpi">
+                    <div class="label">Artículos</div>
+                    <div class="value" t-esc="state.report.product_count"/>
+                </div>
+                <div class="o_pr_inventory_kpi">
+                    <div class="label">Disponibilidad total</div>
+                    <div class="value" t-esc="state.report.qty_available"/>
+                </div>
+                <div class="o_pr_inventory_kpi">
+                    <div class="label">Valor de costo</div>
+                    <div class="value" t-esc="state.report.cost_value"/>
+                </div>
+                <div class="o_pr_inventory_kpi">
+                    <div class="label">Valor de venta</div>
+                    <div class="value" t-esc="state.report.sale_value"/>
+                </div>
+            </div>
+            <p class="o_pr_inventory_help" t-if="state.report and state.report.zero_cost_count">
+                <t t-esc="state.report.zero_cost_count"/> artículo(s) con disponibilidad tienen costo cero.
+            </p>
+            <div class="o_pr_inventory_status" t-if="state.loading">Cargando...</div>
+            <div class="o_pr_inventory_table_wrap" t-if="state.report">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Referencia</th>
+                            <th>Artículo</th>
+                            <th>UdM</th>
+                            <th class="num">Disponibilidad</th>
+                            <th class="num">Costo</th>
+                            <th class="num">Valor de costo</th>
+                            <th class="num">Precio de venta</th>
+                            <th class="num">Valor de venta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-if="!state.report.lines.length">
+                            <td colspan="8">No hay artículos para estos filtros.</td>
+                        </tr>
+                        <tr t-foreach="state.report.lines" t-as="line" t-key="line.id">
+                            <td t-esc="line.default_code"/>
+                            <td>
+                                <button t-if="line.can_open" type="button" class="o_pr_inventory_link" t-att-data-id="line.id" t-on-click="openProduct">
+                                    <t t-esc="line.name"/>
+                                </button>
+                                <t t-else="" t-esc="line.name"/>
+                                <t t-if="line.zero_cost"> *</t>
+                            </td>
+                            <td t-esc="line.uom"/>
+                            <td class="num" t-esc="line.qty_available"/>
+                            <td class="num" t-esc="line.unit_cost"/>
+                            <td class="num" t-esc="line.cost_value"/>
+                            <td class="num" t-esc="line.sale_price"/>
+                            <td class="num" t-esc="line.sale_value"/>
+                        </tr>
+                    </tbody>
+                    <tfoot t-if="state.report.lines.length">
+                        <tr>
+                            <td colspan="3">Total</td>
+                            <td class="num" t-esc="state.report.qty_available"/>
+                            <td/>
+                            <td class="num" t-esc="state.report.cost_value"/>
+                            <td/>
+                            <td class="num" t-esc="state.report.sale_value"/>
+                        </tr>
+                    </tfoot>
+                </table>
+                <p class="o_pr_inventory_help">
+                    <t t-esc="state.report.product_count"/>
+                    <t t-if="state.report.product_count === 1">artículo</t>
+                    <t t-else="">artículos</t>.
+                    Montos en <t t-esc="state.report.currency_label"/>.
+                </p>
+            </div>
+        </div>
+    </t>
+</templates>
