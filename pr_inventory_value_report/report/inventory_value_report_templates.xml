@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_inventory_value">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="inventory_payload" t-value="payloads[doc.id]"/>
+                    <div class="page">
+                        <style>
+                            .pr-inventory-title { color: #714B67; font-size: 20px; margin: 0 0 8px 0; }
+                            .pr-inventory-note { color: #555; font-size: 11px; margin-bottom: 12px; }
+                            .pr-inventory-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                            .pr-inventory-table th, .pr-inventory-table td { border: 1px solid #d9d9d9; padding: 4px 6px; font-size: 11px; }
+                            .pr-inventory-table th { background: #714B67; color: #fff; }
+                            .pr-inventory-section { color: #714B67; font-size: 15px; margin: 16px 0 4px 0; }
+                            .pr-inventory-right { text-align: right; }
+                            .pr-inventory-kpi { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+                            .pr-inventory-kpi td { border: 1px solid #d9d9d9; padding: 8px 10px; width: 25%; }
+                            .pr-inventory-kpi .label { color: #666; font-size: 11px; }
+                            .pr-inventory-kpi .value { font-size: 16px; font-weight: bold; }
+                        </style>
+                        <h2 class="pr-inventory-title">Valor del inventario</h2>
+                        <table class="pr-inventory-table">
+                            <tr>
+                                <td><strong>Compañía</strong></td>
+                                <td t-out="inventory_payload['company'].name"/>
+                                <td><strong>Almacén</strong></td>
+                                <td t-out="inventory_payload['warehouse_name']"/>
+                            </tr>
+                            <tr>
+                                <td><strong>Moneda</strong></td>
+                                <td t-out="inventory_payload['currency_label']"/>
+                                <t t-if="inventory_payload['product_search']">
+                                    <td><strong>Artículo</strong></td>
+                                    <td t-out="inventory_payload['product_search']"/>
+                                </t>
+                                <td t-else="" colspan="2"/>
+                            </tr>
+                        </table>
+                        <p class="pr-inventory-note">
+                            La disponibilidad es la cantidad a mano actual.
+                            El valor de costo es la disponibilidad por el costo.
+                            El valor de venta es la disponibilidad por el precio de lista.
+                            Todos los montos están en
+                            <t t-out="inventory_payload['currency_label']"/>,
+                            convertidos con la tasa de hoy.
+                            <t t-if="inventory_payload['hide_zero_qty']">
+                                Solo se muestran artículos con disponibilidad.
+                            </t>
+                        </p>
+                        <table class="pr-inventory-kpi">
+                            <tr>
+                                <td>
+                                    <div class="label">Artículos</div>
+                                    <div class="value" t-out="inventory_payload['product_count']"/>
+                                </td>
+                                <td>
+                                    <div class="label">Disponibilidad total</div>
+                                    <div class="value">
+                                        <span
+                                            t-out="inventory_payload['qty_available']"
+                                            t-options="{'widget': 'float', 'precision': 2}"
+                                        />
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="label">Valor de costo</div>
+                                    <div class="value">
+                                        <span
+                                            t-out="inventory_payload['cost_value']"
+                                            t-options="{'widget': 'monetary', 'display_currency': inventory_payload['currency']}"
+                                        />
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="label">Valor de venta</div>
+                                    <div class="value">
+                                        <span
+                                            t-out="inventory_payload['sale_value']"
+                                            t-options="{'widget': 'monetary', 'display_currency': inventory_payload['currency']}"
+                                        />
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                        <p class="pr-inventory-note" t-if="inventory_payload['zero_cost_count']">
+                            <t t-out="inventory_payload['zero_cost_count']"/>
+                            artículo(s) con disponibilidad tienen costo cero.
+                        </p>
+                        <h3 class="pr-inventory-section">Artículos</h3>
+                        <table class="pr-inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Referencia</th>
+                                    <th>Artículo</th>
+                                    <th>UdM</th>
+                                    <th class="pr-inventory-right">Disponibilidad</th>
+                                    <th class="pr-inventory-right">Costo</th>
+                                    <th class="pr-inventory-right">Valor de costo</th>
+                                    <th class="pr-inventory-right">Precio de venta</th>
+                                    <th class="pr-inventory-right">Valor de venta</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="inventory_payload['lines']" t-as="line">
+                                    <td t-out="line['default_code']"/>
+                                    <td>
+                                        <span t-out="line['name']"/>
+                                        <t t-if="line['zero_cost']"> *</t>
+                                    </td>
+                                    <td t-out="line['uom']"/>
+                                    <td class="pr-inventory-right">
+                                        <span
+                                            t-out="line['qty_available']"
+                                            t-options="{'widget': 'float', 'precision': line['qty_digits']}"
+                                        />
+                                    </td>
+                                    <td class="pr-inventory-right">
+                                        <span
+                                            t-out="line['unit_cost']"
+                                            t-options="{'widget': 'monetary', 'display_currency': inventory_payload['currency']}"
+                                        />
+                                    </td>
+                                    <td class="pr-inventory-right">
+                                        <span
+                                            t-out="line['cost_value']"
+                                            t-options="{'widget': 'monetary', 'display_currency': inventory_payload['currency']}"
+                                        />
+                                    </td>
+                                    <td class="pr-inventory-right">
+                                        <span
+                                            t-out="line['sale_price']"
+                                            t-options="{'widget': 'monetary', 'display_currency': inventory_payload['currency']}"
+                                        />
+                                    </td>
+                                    <td class="pr-inventory-right">
+                                        <span
+                                            t-out="line['sale_value']"
+                                            t-options="{'widget': 'monetary', 'display_currency': inventory_payload['currency']}"
+                                        />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3"><strong>Total</strong></td>
+                                    <td class="pr-inventory-right">
+                                        <strong>
+                                            <span
+                                                t-out="inventory_payload['qty_available']"
+                                                t-options="{'widget': 'float', 'precision': 2}"
+                                            />
+                                        </strong>
+                                    </td>
+                                    <td/>
+                                    <td class="pr-inventory-right">
+                                        <strong>
+                                            <span
+                                                t-out="inventory_payload['cost_value']"
+                                                t-options="{'widget': 'monetary', 'display_currency': inventory_payload['currency']}"
+                                            />
+                                        </strong>
+                                    </td>
+                                    <td/>
+                                    <td class="pr-inventory-right">
+                                        <strong>
+                                            <span
+                                                t-out="inventory_payload['sale_value']"
+                                                t-options="{'widget': 'monetary', 'display_currency': inventory_payload['currency']}"
+                                            />
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="pr-inventory-note">
+                            <t t-out="inventory_payload['product_count']"/> artículos.
+                            Todos los montos están en
+                            <t t-out="inventory_payload['currency_label']"/>.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

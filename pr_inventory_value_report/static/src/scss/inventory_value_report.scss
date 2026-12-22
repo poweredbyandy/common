@@ -1,0 +1,160 @@
+.o_pr_inventory_value_report {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+
+    .o_pr_inventory_header,
+    .o_pr_inventory_filters,
+    .o_pr_inventory_kpis,
+    .o_pr_inventory_help,
+    .o_pr_inventory_status {
+        flex: 0 0 auto;
+    }
+
+    .o_pr_inventory_header {
+        padding: 16px 16px 8px;
+    }
+
+    .o_pr_inventory_heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .o_pr_inventory_title {
+        margin: 0;
+        color: #714b67;
+        font-size: 22px;
+    }
+
+    .o_pr_inventory_buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .o_pr_inventory_filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        padding: 12px 16px;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .o_pr_inventory_filter {
+        display: flex;
+        flex-direction: column;
+        min-width: 160px;
+
+        label {
+            margin-bottom: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    }
+
+    .o_pr_inventory_search {
+        flex: 1 1 240px;
+    }
+
+    .o_pr_inventory_check {
+        min-width: 220px;
+        justify-content: flex-end;
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+    }
+
+    .o_pr_inventory_help {
+        margin: 8px 16px 0;
+        color: #666;
+        font-size: 13px;
+    }
+
+    .o_pr_inventory_kpis {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 16px;
+    }
+
+    .o_pr_inventory_kpi {
+        min-width: 160px;
+        padding: 8px 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+
+        .label {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+    }
+
+    .o_pr_inventory_status {
+        padding: 8px 16px;
+        color: #714b67;
+    }
+
+    .o_pr_inventory_table_wrap {
+        flex: 1 1 auto;
+        overflow: auto;
+        padding: 0 16px 16px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+
+        th,
+        td {
+            padding: 6px 8px;
+            border-right: 1px solid #d9d9d9;
+            border-bottom: 1px solid #d9d9d9;
+            white-space: nowrap;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #714b67;
+            color: #fff;
+        }
+
+        .num {
+            text-align: right;
+        }
+
+        tfoot td {
+            font-weight: 700;
+            background: #f6f6f6;
+        }
+    }
+
+    .o_pr_inventory_link {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #714b67;
+        font-weight: 600;
+    }
+}

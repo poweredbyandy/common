@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_inventory_value_report"
+        name="Valor del inventario"
+        parent="stock.menu_warehouse_report"
+        action="action_inventory_value_report_screen"
+        sequence="20"
+        groups="stock.group_stock_manager,account.group_account_invoice"
+    />
+</odoo>
